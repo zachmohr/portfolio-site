@@ -402,7 +402,11 @@
         if (entry.caption) {
             html += '<p class="log-caption">' + escapeHtml(entry.caption) + '</p>';
         }
-        html += '<div class="sketch-stack' + (entry.layout === 'straight' ? ' sketch-stack--straight' : '') + '" data-count="' + pages.length + '">';
+        // Hand sketches turn like notebook pages; screenshot/photo stacks
+        // (layout "straight", or pageTurn: false) just swap.
+        var pageTurn = entry.layout !== 'straight' && entry.pageTurn !== false;
+        html += '<div class="sketch-stack' + (entry.layout === 'straight' ? ' sketch-stack--straight' : '') +
+            (pageTurn ? ' sketch-stack--turn' : '') + '" data-count="' + pages.length + '">';
 
         pages.forEach(function (page, i) {
             var rotation = 0;
@@ -1008,6 +1012,85 @@
     // ============================================
     // SKETCH STACK NAVIGATION
     // ============================================
+    var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)');
+
+    // 3D notebook page turn. A temporary "leaf" (front = sketch, back = paper
+    // with faint show-through) hinges on the page's left edge. Next lifts the
+    // current page away to reveal the new one; previous lays the earlier page
+    // back down on top.
+    function turnSketchPage(stack, fromPage, toPage, direction) {
+        if (!fromPage || !toPage || fromPage === toPage) return;
+        if (reduceMotion && reduceMotion.matches) return;
+        if (typeof document.body.animate !== 'function') return;
+
+        if (stack._sketchTurn) stack._sketchTurn.finish();
+
+        var page = direction > 0 ? fromPage : toPage;
+        var img = page.querySelector('img');
+        if (!img) return;
+
+        var flip = document.createElement('div');
+        flip.className = 'sketch-flip';
+        flip.setAttribute('aria-hidden', 'true');
+        flip.style.transform = page.style.transform || '';
+
+        var leaf = document.createElement('div');
+        leaf.className = 'sketch-flip-leaf';
+
+        var front = document.createElement('div');
+        front.className = 'sketch-flip-face sketch-flip-front';
+        var frontImg = img.cloneNode(false);
+        frontImg.alt = '';
+        frontImg.removeAttribute('loading');
+        front.appendChild(frontImg);
+        var shade = document.createElement('div');
+        shade.className = 'sketch-flip-shade';
+        front.appendChild(shade);
+
+        var back = document.createElement('div');
+        back.className = 'sketch-flip-face sketch-flip-back';
+        var backImg = frontImg.cloneNode(false);
+        back.appendChild(backImg);
+
+        leaf.appendChild(front);
+        leaf.appendChild(back);
+        flip.appendChild(leaf);
+        stack.appendChild(flip);
+
+        var lifting = [
+            { transform: 'rotateY(0deg)', opacity: 1, offset: 0 },
+            { transform: 'rotateY(-80deg)', opacity: 1, offset: 0.45 },
+            { transform: 'rotateY(-150deg)', opacity: 0.85, offset: 0.75 },
+            { transform: 'rotateY(-180deg)', opacity: 0, offset: 1 }
+        ];
+        var shading = [
+            { opacity: 0, offset: 0 },
+            { opacity: 1, offset: 0.45 },
+            { opacity: 0, offset: 1 }
+        ];
+        var frames = lifting;
+        if (direction < 0) {
+            frames = lifting.slice().reverse().map(function (f) {
+                return { transform: f.transform, opacity: f.opacity, offset: 1 - f.offset };
+            });
+            // Keep the real page hidden until the leaf has landed on it.
+            toPage.style.visibility = 'hidden';
+        }
+
+        var timing = { duration: 800, easing: 'cubic-bezier(0.45, 0.05, 0.3, 1)', fill: 'both' };
+        var anim = leaf.animate(frames, timing);
+        shade.animate(shading, timing);
+
+        stack._sketchTurn = anim;
+        function cleanup() {
+            if (stack._sketchTurn === anim) stack._sketchTurn = null;
+            toPage.style.visibility = '';
+            if (flip.parentNode) flip.parentNode.removeChild(flip);
+        }
+        anim.onfinish = cleanup;
+        anim.oncancel = cleanup;
+    }
+
     function initSketchStackHandlers(container) {
         container.addEventListener('click', function (e) {
             var btn = e.target.closest('.sketch-prev, .sketch-next');
@@ -1044,6 +1127,10 @@
             });
 
             counter.textContent = (nextIndex + 1) + ' / ' + total;
+
+            if (stack.classList.contains('sketch-stack--turn')) {
+                turnSketchPage(stack, pages[currentIndex], pages[nextIndex], direction);
+            }
         });
 
         // Swipe support for touch devices

@@ -1237,6 +1237,61 @@ ol {
     text-align: center;
 }
 
+/* Notebook page turn (js/project-renderer.js turnSketchPage) */
+.sketch-flip {
+    position: absolute;
+    inset: 0;
+    z-index: 99;
+    perspective: 1800px;
+    pointer-events: none;
+}
+
+.sketch-flip-leaf {
+    position: absolute;
+    inset: 0;
+    transform-origin: left center;
+    transform-style: preserve-3d;
+    will-change: transform;
+}
+
+.sketch-flip-face {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    background: #fff;
+    -webkit-backface-visibility: hidden;
+    backface-visibility: hidden;
+    box-shadow: 2px 4px 14px rgba(0, 0, 0, 0.22),
+        0 2px 6px rgba(0, 0, 0, 0.12);
+}
+
+.sketch-flip-face img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    display: block;
+    background: #fff;
+}
+
+.sketch-flip-back {
+    transform: rotateY(180deg);
+    background: #FAF8F3;
+}
+
+/* Back of the sheet: the sketch faintly showing through the paper */
+.sketch-flip-back img {
+    transform: scaleX(-1);
+    opacity: 0.1;
+    background: transparent;
+}
+
+.sketch-flip-shade {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to left, rgba(0, 0, 0, 0.28), rgba(0, 0, 0, 0.06) 45%, rgba(255, 255, 255, 0) 70%);
+    opacity: 0;
+}
+
 .log-entry--sketches {
     padding-bottom: calc(var(--space-lg) + 2rem);
 }
