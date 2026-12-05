@@ -35,7 +35,8 @@ function countEvent(body) {
 
 function forEachMaterial(object, fn) {
     object.traverse(function (child) {
-        if (!child.isMesh || !child.material) return;
+        // Ink outline hulls (project-model-viewer.js) keep their own black material.
+        if (!child.isMesh || !child.material || child.userData.inkOutline) return;
         (Array.isArray(child.material) ? child.material : [child.material]).forEach(fn);
     });
 }
@@ -43,7 +44,7 @@ function forEachMaterial(object, fn) {
 function cloneWithMaterials(object) {
     var copy = object.clone(true);
     copy.traverse(function (child) {
-        if (!child.isMesh || !child.material) return;
+        if (!child.isMesh || !child.material || child.userData.inkOutline) return;
         child.material = Array.isArray(child.material)
             ? child.material.map(function (m) { return m.clone(); })
             : child.material.clone();

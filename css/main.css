@@ -1269,6 +1269,100 @@ ol {
     display: block;
 }
 
+/* Assembly-manual line-art viewer (js/project-model-viewer.js) */
+.model-wrapper.model-viewer--ink {
+    background-color: #F7F5EF;
+    background-image:
+        linear-gradient(rgba(17, 17, 17, 0.07) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(17, 17, 17, 0.07) 1px, transparent 1px),
+        linear-gradient(rgba(17, 17, 17, 0.035) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(17, 17, 17, 0.035) 1px, transparent 1px);
+    background-size: 80px 80px, 80px 80px, 16px 16px, 16px 16px;
+    background-position: -1px -1px;
+    border-color: #111111;
+}
+
+.model-viewer--ink .model-btn,
+.model-viewer--ink .model-select {
+    background: #FFFFFF;
+    border-color: #111111;
+    color: #111111;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+}
+
+.model-viewer--ink .model-btn[aria-pressed="true"] {
+    background: #111111;
+    color: #FFFFFF;
+    border-color: #111111;
+}
+
+.model-viewer--ink .model-slider {
+    background: #FFFFFF;
+    border-color: #111111;
+}
+
+.model-viewer--ink .model-slider::-webkit-slider-thumb {
+    background: #111111;
+    border-color: #FFFFFF;
+}
+
+.model-viewer--ink .model-slider::-moz-range-thumb {
+    background: #111111;
+    border-color: #FFFFFF;
+}
+
+.model-fig-label {
+    position: absolute;
+    right: var(--space-sm);
+    bottom: var(--space-sm);
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 2px;
+    padding: 0.3rem 0.5rem;
+    background: #FFFFFF;
+    border: 1px solid #111111;
+    border-left: 3px solid #D62839;
+    font-family: var(--font-mono);
+    color: #111111;
+    pointer-events: none;
+    max-width: calc(100% - 9rem);
+    z-index: 2;
+}
+
+.model-fig-label[hidden] {
+    display: none;
+}
+
+.model-fig-label__title {
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 100%;
+}
+
+.model-fig-label__hint {
+    font-size: 0.56rem;
+    letter-spacing: 0.06em;
+    color: #555555;
+    white-space: nowrap;
+}
+
+.model-wrapper.chess-fullscreen .model-fig-label {
+    display: none;
+}
+
+@media (max-width: 600px) {
+    .model-fig-label__hint {
+        display: none;
+    }
+}
+
 /* Model Controls */
 .model-top-controls {
     position: absolute;

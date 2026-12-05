@@ -1,12 +1,16 @@
 // ============================================
 // PROJECT MODEL VIEWER - Three.js GLB viewer
-// with orbit controls and cross-section clipping
+// with orbit controls and cross-section clipping.
+// Rendered in an assembly-manual line-art style:
+// flat paper-white cel fill, black ink silhouettes
+// and crease lines, near-orthographic iso camera.
 // ============================================
 
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { DRACOLoader } from 'three/examples/jsm/loaders/DRACOLoader.js';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
+import { mergeVertices } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 
 // Shared loader instances
 var dracoLoader = new DRACOLoader();
@@ -18,6 +22,79 @@ gltfLoader.setDRACOLoader(dracoLoader);
 
 var viewerStates = new WeakMap();
 var activeContainers = new Set();
+
+// ---------- Instruction-manual ink style ----------
+var INK_COLOR = 0x111111;
+var INK_SILHOUETTE_PX = 1.6;   // outer outline width, CSS pixels
+var INK_CREASE_ANGLE = 28;     // degrees between faces before a crease line is drawn
+var INK_MAX_VERTS = 200000;    // skip line generation on huge meshes
+
+// Soft "color CAD" tints for multi-part models with data-auto-colorize.
+var INK_TINTS = [0xDCE6F7, 0xF6DCD6, 0xDDEFD9, 0xF7EBCB, 0xE6DEF3, 0xF5DCE8, 0xD8EEEC, 0xF7E2CF];
+
+// Three flat tone bands: shadow side, half tone, lit paper white.
+var inkGradient = (function () {
+    var tex = new THREE.DataTexture(new Uint8Array([150, 205, 255]), 3, 1, THREE.RedFormat);
+    tex.minFilter = THREE.NearestFilter;
+    tex.magFilter = THREE.NearestFilter;
+    tex.generateMipmaps = false;
+    tex.needsUpdate = true;
+    return tex;
+})();
+
+// Map an original CAD color onto the manual's palette: light parts read as
+// paper, dark parts as a light grey wash, so everything stays line-art first.
+function inkFillColor(original) {
+    var hsl = {};
+    original.getHSL(hsl, THREE.SRGBColorSpace);
+    var tone = 0.6 + 0.4 * Math.min(1, hsl.l * 1.15);
+    return new THREE.Color().setRGB(tone, tone, tone, THREE.SRGBColorSpace);
+}
+
+// Inverted-hull silhouette: back faces pushed out a fixed number of screen
+// pixels along smoothed normals, drawn solid ink behind the fill.
+function createInkHullMaterial(inkUniforms, clippingPlane) {
+    var mat = new THREE.MeshBasicMaterial({
+        color: INK_COLOR,
+        side: THREE.BackSide,
+        clippingPlanes: [clippingPlane]
+    });
+    mat.onBeforeCompile = function (shader) {
+        shader.uniforms.uInkResolution = inkUniforms.uInkResolution;
+        shader.uniforms.uInkWidth = inkUniforms.uInkWidth;
+        shader.vertexShader = shader.vertexShader
+            .replace('#include <common>', '#include <common>\nuniform vec2 uInkResolution;\nuniform float uInkWidth;')
+            .replace('#include <project_vertex>', [
+                '#include <project_vertex>',
+                'vec4 inkN = projectionMatrix * vec4(normalize(normalMatrix * normal), 0.0);',
+                'vec2 inkDir = inkN.xy * uInkResolution;',
+                'float inkLen = length(inkDir);',
+                'if (inkLen > 1e-6) {',
+                '    gl_Position.xy += (inkDir / inkLen) * uInkWidth * 2.0 / uInkResolution * gl_Position.w;',
+                '}'
+            ].join('\n'));
+    };
+    mat.customProgramCacheKey = function () { return 'ink-hull'; };
+    return mat;
+}
+
+function buildInkHull(mesh, hullMaterial) {
+    var src = mesh.geometry;
+    var geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', src.attributes.position);
+    if (src.index) geo.setIndex(src.index);
+    src.computeBoundingBox();
+    var diag = src.boundingBox ? src.boundingBox.getSize(new THREE.Vector3()).length() : 1;
+    // Weld split CAD vertices so the hull stays closed at hard corners.
+    geo = mergeVertices(geo, Math.max(diag * 1e-5, 1e-7));
+    geo.computeVertexNormals();
+
+    var hull = new THREE.Mesh(geo, hullMaterial);
+    hull.userData.inkOutline = true;
+    hull.raycast = function () {};
+    hull.renderOrder = -1;
+    return hull;
+}
 
 function trackAnalyticsEvent(eventName, params) {
     if (!eventName || typeof window === 'undefined' || typeof window.gtag !== 'function') return;
@@ -140,61 +217,42 @@ function initModelViewer(container) {
     renderer.setSize(width, height);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     renderer.localClippingEnabled = true;
-    renderer.shadowMap.enabled = true;
-    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-    renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.0;
+    renderer.toneMapping = THREE.NoToneMapping;
+    renderer.setClearColor(0x000000, 0); // paper + grid come from CSS behind the canvas
     // Helps avoid Z-fighting on co-planar CAD parts
     renderer.logarithmicDepthBuffer = true;
 
+    container.classList.add('model-viewer--ink');
+
     var scene = new THREE.Scene();
-    scene.background = new THREE.Color(0x2563EB); // Site accent blue for contrast
 
-    // Create a basic environment map for realistic soft reflections without loading an exr/hdr file
-    var pmremGenerator = new THREE.PMREMGenerator(renderer);
-    pmremGenerator.compileEquirectangularShader();
-    // Default Three.js RoomEnvironment is too heavy to bundle, so we simulate a basic studio environment
-    var envScene = new THREE.Scene();
-    envScene.background = new THREE.Color(0xffffff);
-    var light1 = new THREE.DirectionalLight(0xffffff, 5);
-    light1.position.set(0, 10, 0);
-    envScene.add(light1);
-    var light2 = new THREE.DirectionalLight(0xffffff, 2);
-    light2.position.set(10, 0, 10);
-    envScene.add(light2);
-
-    var renderTarget = pmremGenerator.fromScene(envScene);
-    scene.environment = renderTarget.texture;
-
-    var camera = new THREE.PerspectiveCamera(45, width / height, 0.01, 100);
+    // Narrow FOV reads as an isometric/orthographic manual drawing while
+    // keeping a perspective camera (the chess mode frames itself from fov).
+    var camera = new THREE.PerspectiveCamera(18, width / height, 0.01, 100);
     var controls = new OrbitControls(camera, canvas);
     controls.enableDamping = true;
     controls.dampingFactor = 0.05;
     controls.autoRotate = true;
-    controls.autoRotateSpeed = 1.5;
+    controls.autoRotateSpeed = 1.0;
 
-    // Sky/ground hemisphere for even base lighting
-    var hemiLight = new THREE.HemisphereLight(0xffffff, 0xb0b8c4, 1.2);
-    scene.add(hemiLight);
-
-    // Key light — upper front-right
-    var keyLight = new THREE.DirectionalLight(0xffffff, 1.5);
-    keyLight.position.set(8, 12, 8);
-    keyLight.castShadow = true;
-    keyLight.shadow.mapSize.width = 1024;
-    keyLight.shadow.mapSize.height = 1024;
-    keyLight.shadow.bias = -0.0005;
+    // Flat cel lighting: one key from the upper left (classic manual shading)
+    // plus ambient so the darkest band is still a light wash.
+    scene.add(new THREE.AmbientLight(0xffffff, 1.35));
+    var keyLight = new THREE.DirectionalLight(0xffffff, 2.2);
+    keyLight.position.set(-6, 10, 7);
     scene.add(keyLight);
+    scene.add(keyLight.target);
 
-    // Fill light — upper back-left
-    var fillLight = new THREE.DirectionalLight(0xffffff, 0.6);
-    fillLight.position.set(-8, 6, -4);
-    scene.add(fillLight);
-
-    // Rim light — low back for edge separation
-    var rimLight = new THREE.DirectionalLight(0xffffff, 0.35);
-    rimLight.position.set(0, -4, -10);
-    scene.add(rimLight);
+    var inkUniforms = {
+        uInkResolution: { value: new THREE.Vector2(1, 1) },
+        uInkWidth: { value: INK_SILHOUETTE_PX }
+    };
+    function syncInkResolution() {
+        var buf = renderer.getDrawingBufferSize(new THREE.Vector2());
+        inkUniforms.uInkResolution.value.copy(buf);
+        inkUniforms.uInkWidth.value = INK_SILHOUETTE_PX * renderer.getPixelRatio();
+    }
+    syncInkResolution();
 
     var clippingPlane = new THREE.Plane(new THREE.Vector3(0, -1, 0), 0);
     var modelBounds = { min: 0, max: 1 };
@@ -326,10 +384,28 @@ function initModelViewer(container) {
     container.appendChild(topControlsDiv);
     container.appendChild(controlsDiv);
 
+    var figLabel = document.createElement('div');
+    figLabel.className = 'model-fig-label';
+    figLabel.setAttribute('aria-hidden', 'true');
+    var figCard = container.closest('.project-card');
+    var figTitle = (figCard && figCard.getAttribute('data-project-title')) ||
+        (document.querySelector('h1') ? document.querySelector('h1').textContent : '') || '';
+    figTitle = figTitle.trim();
+    if (figTitle.length > 42) figTitle = figTitle.slice(0, 40).trim() + '…';
+    var figTitleEl = document.createElement('span');
+    figTitleEl.className = 'model-fig-label__title';
+    figTitleEl.textContent = 'FIG. 1' + (figTitle ? ' — ' + figTitle : '');
+    var figHintEl = document.createElement('span');
+    figHintEl.className = 'model-fig-label__hint';
+    figHintEl.textContent = 'ISO VIEW · DRAG TO ORBIT · SCROLL TO ZOOM';
+    figLabel.appendChild(figTitleEl);
+    figLabel.appendChild(figHintEl);
+    container.appendChild(figLabel);
+
     var currentAxis = 'y';
     var currentModelNode = null;
     var currentBox = null;
-    var ground = null;
+    var inkHullMaterial = null;
     var frameCallbacks = [];
     var currentModelUrl = src;
     var hasTrackedViewerLoad = false;
@@ -494,6 +570,7 @@ function initModelViewer(container) {
             var enabled = crossSectionBtn.getAttribute('aria-pressed') !== 'true';
             crossSectionBtn.setAttribute('aria-pressed', String(enabled));
             sliderWrap.hidden = !enabled;
+            figLabel.hidden = enabled;
             if (axisSelect) axisSelect.hidden = !enabled;
             trackViewerEvent('project_3d_cross_section_toggle', {
                 cross_section_enabled: enabled,
@@ -581,8 +658,13 @@ function initModelViewer(container) {
 
             var maxDim = Math.max(size.x, size.y, size.z);
             var fov = camera.fov * (Math.PI / 180);
-            var fitDistance = maxDim / (2 * Math.tan(fov / 2));
-            camera.position.set(fitDistance * 0.8, fitDistance * 0.5, fitDistance * 0.8);
+            // Fit the bounding sphere inside the narrower of the two FOVs, with margin
+            // so the drawing sits on the sheet with some paper around it.
+            var hfov = 2 * Math.atan(Math.tan(fov / 2) * camera.aspect);
+            var radius = size.length() / 2;
+            var fitDistance = (radius / Math.sin(Math.min(fov, hfov) / 2)) * 1.02;
+            var isoDir = new THREE.Vector3(0.75, 0.62, 0.75).normalize(); // ~35° iso elevation
+            camera.position.copy(isoDir.multiplyScalar(fitDistance));
             camera.lookAt(0, 0, 0);
             camera.far = fitDistance * 10;
             camera.near = fitDistance * 0.001;
@@ -590,69 +672,52 @@ function initModelViewer(container) {
             controls.target.set(0, 0, 0);
             controls.update();
 
-            var colorPalette = [
-                0x3B82F6, // Blue
-                0xEF4444, // Red
-                0x10B981, // Green
-                0xF59E0B, // Yellow
-                0x8B5CF6, // Purple
-                0xEC4899, // Pink
-                0x14B8A6, // Teal
-                0xF97316  // Orange
-            ];
+            if (!inkHullMaterial) {
+                inkHullMaterial = createInkHullMaterial(inkUniforms, clippingPlane);
+            }
+            var edgeMaterial = new THREE.LineBasicMaterial({
+                color: INK_COLOR,
+                clippingPlanes: [clippingPlane]
+            });
             var meshCount = 0;
-
+            var meshes = [];
             model.traverse(function (child) {
-                if (child.isMesh && child.material) {
+                if (child.isMesh && child.material) meshes.push(child);
+            });
 
-                    // Force standard material for better lighting reaction
-                    if (child.material.isMeshBasicMaterial || child.material.isMeshLambertMaterial || child.material.isMeshPhongMaterial) {
-                        var newMat = new THREE.MeshStandardMaterial();
-                        newMat.color.copy(child.material.color);
-                        if (child.material.map) newMat.map = child.material.map;
-                        child.material.dispose();
-                        child.material = newMat;
-                    } else {
-                        child.material = child.material.clone();
-                    }
+            meshes.forEach(function (child) {
+                var original = Array.isArray(child.material) ? child.material[0] : child.material;
+                var baseColor = original && original.color ? original.color.clone() : new THREE.Color(0xffffff);
 
-                    // Force matte finish and let environment map handle subtle reflections
-                    child.material.roughness = 0.65;
-                    child.material.metalness = 0.1;
-                    child.material.envMapIntensity = 1.0;
+                var fill = new THREE.MeshToonMaterial({
+                    gradientMap: inkGradient,
+                    side: THREE.DoubleSide,
+                    clippingPlanes: [clippingPlane],
+                    // Push fill back so ink lines on the surface win the depth test.
+                    polygonOffset: true,
+                    polygonOffsetFactor: 1,
+                    polygonOffsetUnits: 1
+                });
+                if (autoColorize) {
+                    fill.color.setHex(INK_TINTS[meshCount % INK_TINTS.length]);
+                    meshCount++;
+                } else {
+                    fill.color.copy(inkFillColor(baseColor));
+                }
 
-                    if (autoColorize) {
-                        child.material.color.setHex(colorPalette[meshCount % colorPalette.length]);
-                        meshCount++;
-                    } else if (!child.material.map) {
-                        // Restore raw uncolored CAD to stark white
-                        var hsl = {};
-                        child.material.color.getHSL(hsl);
-                        if (hsl.l > 0.6 && hsl.s < 0.2) {
-                            child.material.color.setHex(0xffffff);
-                        }
-                    }
+                (Array.isArray(child.material) ? child.material : [child.material]).forEach(function (m) {
+                    m.dispose();
+                });
+                child.material = fill;
+                child.castShadow = false;
+                child.receiveShadow = false;
 
-                    child.material.clippingPlanes = [clippingPlane];
-                    child.material.clipShadows = true;
-                    child.material.side = THREE.DoubleSide;
-
-                    // Ensure shadow casting
-                    child.castShadow = true;
-                    child.receiveShadow = true;
-
-                    // Add visible edges for crisp 3D outline visibility
-                    // Skip for large meshes (>200k verts) to avoid hanging the browser
-                    if (child.geometry.attributes.position.count < 200000) {
-                        var edgeGeom = new THREE.EdgesGeometry(child.geometry, 30);
-                        var edgeMat = new THREE.LineBasicMaterial({
-                            color: 0x000000,
-                            linewidth: 1,
-                            clippingPlanes: [clippingPlane]
-                        });
-                        var edgeMesh = new THREE.LineSegments(edgeGeom, edgeMat);
-                        child.add(edgeMesh);
-                    }
+                if (child.geometry.attributes.position.count < INK_MAX_VERTS) {
+                    // Crease / feature lines
+                    var edgeGeom = new THREE.EdgesGeometry(child.geometry, INK_CREASE_ANGLE);
+                    child.add(new THREE.LineSegments(edgeGeom, edgeMaterial));
+                    // Silhouette outline (catches curved surfaces creases miss)
+                    child.add(buildInkHull(child, inkHullMaterial));
                 }
             });
 
@@ -660,9 +725,9 @@ function initModelViewer(container) {
                 var helperSize = maxDim * 1.5;
                 var planeGeom = new THREE.PlaneGeometry(helperSize, helperSize);
                 var planeMat = new THREE.MeshBasicMaterial({
-                    color: 0xffffff,
+                    color: 0x2563EB,
                     transparent: true,
-                    opacity: 0.25,
+                    opacity: 0.08,
                     side: THREE.DoubleSide,
                     depthWrite: false
                 });
@@ -672,22 +737,12 @@ function initModelViewer(container) {
             }
             updateClippingForAxis();
 
-            if (!ground) {
-                var groundGeom = new THREE.PlaneGeometry(maxDim * 3, maxDim * 3);
-                var groundMat = new THREE.ShadowMaterial({ opacity: 0.15 });
-                ground = new THREE.Mesh(groundGeom, groundMat);
-                ground.rotation.x = -Math.PI / 2;
-                ground.receiveShadow = true;
-                scene.add(ground);
-            }
-            ground.position.y = box.min.y;
-
             scene.add(model);
             currentModelNode = model;
             state.model = model;
 
             if (container.getAttribute('data-chess-game') === 'true') {
-                import('./chess-game.js?v=11').then(function (mod) {
+                import('./chess-game.js?v=12').then(function (mod) {
                     var current = viewerStates.get(container);
                     if (!current || current.disposed || currentModelNode !== model) return;
                     current.chess = mod.attachChessGame({
@@ -738,6 +793,7 @@ function initModelViewer(container) {
         camera.aspect = rw / rh;
         camera.updateProjectionMatrix();
         renderer.setSize(rw, rh);
+        syncInkResolution();
     });
     resizeObserver.observe(container);
 
