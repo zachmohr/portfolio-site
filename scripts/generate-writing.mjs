@@ -130,12 +130,11 @@ function renderArchive(entries) {
       </a>
     </article>`).join('');
 
-  const body = `<main class="writing-archive">
-    <header class="writing-archive__header container">
-      <p class="writing-kicker">Notes &amp; essays</p>
-      <h1>Writing</h1>
-      <p>A public archive of ideas in progress—on design, engineering, products, culture, and whatever else seems worth preserving.</p>
-    </header>
+  // Until the first post is published there is nothing to introduce, filter or search.
+  const hasEntries = entries.length > 0;
+  const intro = hasEntries ? `
+      <p>A public archive of ideas in progress—on design, engineering, products, culture, and whatever else seems worth preserving.</p>` : '';
+  const controls = hasEntries ? `
     <section class="writing-controls container" aria-label="Filter writing">
       <div class="writing-filter" role="group" aria-label="Type">
         <button class="is-active" type="button" data-filter="all">Everything</button>
@@ -143,10 +142,19 @@ function renderArchive(entries) {
         <button type="button" data-filter="note">Notes</button>
       </div>
       <label class="writing-search"><span class="visually-hidden">Search writing</span><input type="search" placeholder="Search the archive" data-writing-search></label>
-    </section>
+    </section>` : '';
+  const list = hasEntries
+    ? `${cards}
+      <p class="writing-empty" data-no-results hidden>No writing matches that search.</p>`
+    : '<p class="writing-empty">No posts yet.</p>';
+
+  const body = `<main class="writing-archive">
+    <header class="writing-archive__header container">
+      <p class="writing-kicker">Notes &amp; essays</p>
+      <h1>Writing</h1>${intro}
+    </header>${controls}
     <section class="writing-list container" aria-live="polite">
-      ${cards || '<p class="writing-empty">The archive is ready. The first thought is still being written.</p>'}
-      <p class="writing-empty" data-no-results hidden>No writing matches that search.</p>
+      ${list}
     </section>
   </main>`;
   return pageShell({

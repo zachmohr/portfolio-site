@@ -21,3 +21,9 @@ test('drafts are excluded and published markdown renders as static HTML', () => 
   assert.doesNotMatch(renderArchive(entries), /Private thought/);
   fs.rmSync(directory, { recursive: true, force: true });
 });
+
+test('an archive with no posts shows only the empty line', () => {
+  const html = renderArchive([]);
+  assert.match(html, /No posts yet\./);
+  assert.doesNotMatch(html, /data-writing-search|data-filter|data-no-results/);
+});

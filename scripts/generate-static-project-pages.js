@@ -272,7 +272,6 @@ function renderProjectBody(project) {
         </div>`}
         <div class="project-content">
           <span class="project-date">${escapeHtml(formatDate(project.date || ''))}</span>
-          <h1 class="project-title">${escapeHtml(project.title || 'Project')}</h1>
           <p class="project-description">${escapeHtml(project.description || '')}</p>
           ${renderTags(project.tags)}
           ${press}
@@ -451,7 +450,7 @@ function main() {
     projectPaths.push(`/projects/${encodeURIComponent(slug)}`);
   });
 
-  const staticPaths = ['/', '/projects', '/product-showcase.html', '/contact.html', '/llms.txt', '/llms-full.txt'];
+  const staticPaths = ['/', '/projects', '/contact.html', '/llms.txt', '/llms-full.txt'];
   const sitemap = buildSitemap([...staticPaths, ...projectPaths]);
   fs.writeFileSync(SITEMAP_PATH, sitemap, 'utf8');
 

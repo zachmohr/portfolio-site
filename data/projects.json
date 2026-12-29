@@ -624,7 +624,6 @@
             "entries": [
                 {
                     "type": "sketches",
-                    "caption": "Preliminary concept sketches",
                     "pages": [
                         {
                             "src": "assets/images/projects/universal-lid/IMG_3732.JPG",
@@ -671,14 +670,12 @@
                     "type": "video",
                     "src": "assets/images/projects/universal-lid/IMG_0543.mp4",
                     "poster": "assets/images/projects/universal-lid/IMG_0543-poster.jpg",
-                    "caption": "Prototype demonstration",
                     "alt": "Video demonstration of the universal lid prototype"
                 },
                 {
                     "type": "video",
                     "src": "assets/images/projects/universal-lid/IMG_0544.mp4",
                     "poster": "assets/images/projects/universal-lid/IMG_0544-poster.jpg",
-                    "caption": "Prototype demonstration",
                     "alt": "Video demonstration of the universal lid prototype"
                 },
                 {
@@ -729,7 +726,7 @@
                 "CAD",
                 "3D Printing"
             ],
-            "description": "Collaborative project designed during Innovation Studio 1 with Clinic-in-a-Can, a local nonprofit that deploys medical clinics in shipping containers to emergency situations globally. The goal was to create a modular wall system to link multiple shipping containers together, forming a reliable, weatherproof seal around the joined perimeter. This proposed solution features interlocking panels with insulated foam interiors sandwiched between a structural wood layer and a durable steel exterior. These segments chain together to secure the open gaps between containers. A scaled 3D-printed prototype was created to demonstrate the geometric interlocking joints, showcased here alongside preliminary concept sketches and the main CAD model.",
+            "description": "Collaborative project designed during Innovation Studio 1 with Clinic-in-a-Can, a local nonprofit that deploys medical clinics in shipping containers to emergency situations globally. The goal was to create a modular wall system to link multiple shipping containers together, forming a reliable, weatherproof seal around the joined perimeter. This proposed solution features interlocking panels with insulated foam interiors sandwiched between a structural wood layer and a durable steel exterior. These segments chain together to secure the open gaps between containers. A scaled 3D-printed prototype was created to demonstrate the geometric interlocking joints.",
             "hero": {
                 "src": "assets/images/projects/Clinic-in-a-can-modular-walls/IMG_1057.JPG",
                 "alt": "3D printed scaled prototype of the interlocking modular shipping container wall panels"
@@ -815,7 +812,6 @@
                 },
                 {
                     "type": "sketches",
-                    "caption": "Concept sketches",
                     "pages": [
                         {
                             "src": "assets/images/projects/side-table-home-garden/IMG_3731.JPG",
@@ -999,7 +995,6 @@
                 {
                     "type": "model",
                     "src": "assets/images/projects/Roto-tp-holder/RotoBlackOptimized.glb",
-                    "caption": "Roto Toilet Paper Holder",
                     "alt": "Roto Toilet Paper Holder"
                 }
             ]
@@ -1018,7 +1013,7 @@
                 "3D Modeling",
                 "AR"
             ],
-            "description": "Conceptual compact camper study completed in March 2026, inspired by the current Lightship RV lineup and its simple utilitarian design language. I wanted to explore that same design DNA in a much smaller form factor, with a focus on highly detailed CAD development and interior packaging decisions. Key features include a fold-out couch/bed system and a telescoping canopy that raises the small camper to full stand-up height. This log keeps the image set intentionally tight so the interactive 3D model can be the centerpiece.",
+            "description": "Conceptual compact camper study completed in March 2026, inspired by the current Lightship RV lineup and its simple utilitarian design language. I wanted to explore that same design DNA in a much smaller form factor, with a focus on highly detailed CAD development and interior packaging decisions. Key features include a fold-out couch/bed system and a telescoping canopy that raises the small camper to full stand-up height.",
             "hero": {
                 "src": "assets/images/projects/lightship-mikros/Lightship Mini v30 Side View.png",
                 "alt": "Lightship Mikros compact camper concept in side profile attached to a tow vehicle"
@@ -1036,7 +1031,7 @@
                     "iosSrc": "assets/images/projects/lightship-mikros/Lightship Mini v35.usdz",
                     "arTitle": "Lightship Mikros Concept Camper",
                     "alt": "Interactive 3D model of the Lightship Mikros concept camper",
-                    "caption": "Detailed CAD model with mobile AR support."
+                    "caption": "3D model, with AR on phones."
                 },
                 {
                     "type": "video",
@@ -1241,7 +1236,7 @@
                     "iosSrc": "assets/images/projects/designer-sheet-metal-furniture/EamesSheetMetal v3.usdz",
                     "arTitle": "Sheet Metal Eames Lounge Chair Concept",
                     "alt": "Interactive 3D model of the sheet metal Eames lounge chair concept",
-                    "caption": "Interactive 3D model with mobile AR support."
+                    "caption": "3D model, with AR on phones."
                 },
                 {
                     "src": "assets/images/projects/designer-sheet-metal-furniture/seames-chair-built.jpg",
@@ -1264,7 +1259,7 @@
                     "iosSrc": "assets/images/projects/designer-sheet-metal-furniture/NoguchiSheetMetalCoffeeTable v3.usdz",
                     "arTitle": "Sheet Metal Noguchi Coffee Table Concept",
                     "alt": "Interactive 3D model of the sheet metal Noguchi coffee table concept",
-                    "caption": "Interactive 3D model with mobile AR support."
+                    "caption": "3D model, with AR on phones."
                 }
             ]
         },
@@ -1402,7 +1397,6 @@
                 "iosSrc": "assets/images/projects/scs-chess-set/SCSChessSet.usdz",
                 "arTitle": "SCS Chess Set",
                 "alt": "Interactive 3D model of the sheet metal chess set",
-                "caption": "Hit Play to play a full game on the actual pieces, then put your name on the leaderboard.",
                 "chessGame": true
             }
         },
