@@ -133,6 +133,7 @@
             '<span class="project-date">' + formatDate(project.date) + '</span>' +
             '<h3 class="project-title">' + escapeHtml(project.title) + '</h3>' +
             renderDescription(project.description) +
+            renderStoreLink(project.store) +
             renderTags(project.tags) +
             renderPress(project.press) +
             renderPatents(project.patents) +
@@ -467,6 +468,17 @@
             '</div>' +
             '</div>'
         );
+    }
+
+    // ============================================
+    // STORE LINK
+    // ============================================
+    function renderStoreLink(store) {
+        if (!store || !store.url) return '';
+
+        return '<a class="btn btn-primary project-store-link" href="' + escapeAttr(store.url) + '" target="_blank" rel="noopener">' +
+            escapeHtml(store.label || 'Visit the store') +
+            '</a>';
     }
 
     // ============================================

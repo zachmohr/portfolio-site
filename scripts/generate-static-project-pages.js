@@ -110,6 +110,11 @@ function renderLinksBlock(className, itemClass, icon, items) {
     .join('\n')}\n</div>`;
 }
 
+function renderStoreLink(store) {
+  if (!store || !store.url) return '';
+  return `<a class="btn btn-primary project-store-link" href="${escapeAttr(store.url)}" target="_blank" rel="noopener">${escapeHtml(store.label || 'Visit the store')}</a>`;
+}
+
 function renderDownloads(downloads) {
   if (!Array.isArray(downloads) || downloads.length === 0) return '';
 
@@ -273,7 +278,7 @@ function renderProjectBody(project) {
         <div class="project-content">
           <span class="project-date">${escapeHtml(formatDate(project.date || ''))}</span>
           <p class="project-description">${escapeHtml(project.description || '')}</p>
-          ${renderTags(project.tags)}
+          ${renderStoreLink(project.store)}${renderTags(project.tags)}
           ${press}
           ${patents}
           ${downloads}
@@ -357,7 +362,7 @@ function renderProjectPage(project) {
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;700;900&family=IBM+Plex+Mono:wght@400;500&family=Orbitron:wght@700;900&display=swap" rel="stylesheet">
 
-  <link rel="stylesheet" href="css/main.css?v=19">
+  <link rel="stylesheet" href="css/main.css?v=20">
   <link rel="stylesheet" href="css/typography.css?v=5">
   <link rel="stylesheet" href="css/dithering.css?v=5">
 

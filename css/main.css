@@ -877,11 +877,18 @@ ol {
 .download-link--primary {
     border-color: var(--color-red);
     background-color: var(--color-red);
-    color: var(--color-white);
+    color: #FFFFFF;
 }
 
 .download-link--primary:hover {
     background-color: transparent;
+    color: var(--color-red);
+}
+
+/* Link to a store page, for projects that are on sale */
+.project-store-link {
+    margin: var(--space-xs) 0 var(--space-sm);
+    text-decoration: none;
 }
 
 .download-size {
@@ -1065,7 +1072,7 @@ ol {
     width: 64px;
     height: 64px;
     background-color: rgba(37, 99, 235, 0.9);
-    color: var(--color-white);
+    color: #FFFFFF;
     border: var(--border-width) solid var(--color-white);
     font-size: 1.5rem;
     display: flex;
@@ -2027,7 +2034,7 @@ html.chess-scroll-lock body {
 
 .btn-primary {
     background-color: var(--color-red);
-    color: var(--color-white);
+    color: #FFFFFF;
     border-color: var(--color-red);
 }
 
