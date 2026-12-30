@@ -274,6 +274,11 @@ export function initMikrosViewer(root) {
 
   const loader = new GLTFLoader();
   loader.setMeshoptDecoder(MeshoptDecoder);
+  // Load embedded textures through <img>, not fetch(): the site's connect-src policy blocks blob: fetches.
+  loader.register((parser) => {
+    parser.textureLoader = new THREE.TextureLoader(parser.options.manager);
+    return { name: 'MIKROS_img_textures' };
+  });
   loader.load(root.dataset.src, (gltf) => {
     const model = gltf.scene;
     model.traverse((o) => {

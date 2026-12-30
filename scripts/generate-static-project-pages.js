@@ -422,7 +422,7 @@ ${renderStructuredData(project, pageUrl)}
   </script>
 
   <script src="js/main.js?v=7"></script>
-  <script type="module" src="js/project-model-viewer.js?v=36"></script>${(project.entries || []).some((e) => e.type === 'rigged-model') ? '\n  <script type="module" src="js/mikros-viewer.js?v=1"></script>' : ''}
+  <script type="module" src="js/project-model-viewer.js?v=36"></script>${(project.entries || []).some((e) => e.type === 'rigged-model') ? '\n  <script type="module" src="js/mikros-viewer.js?v=2"></script>' : ''}
 </body>
 </html>`;
 }
