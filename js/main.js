@@ -97,7 +97,7 @@ document.addEventListener('DOMContentLoaded', function() {
     // FADE IN ON SCROLL
     // ============================================
     const observerOptions = {
-        threshold: 0.1,
+        threshold: 0, // a ratio never triggers on sections taller than ten screens
         rootMargin: '0px 0px -50px 0px'
     };
 

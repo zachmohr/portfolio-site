@@ -218,6 +218,8 @@
                 html += renderStrobeEntry(entry);
             } else if (entry.type === 'model') {
                 html += renderModelEntry(entry);
+            } else if (entry.type === 'rigged-model') {
+                html += renderRiggedModelEntry(entry);
             } else if (entry.type === 'sketches') {
                 html += renderSketchesEntry(entry);
             } else {
@@ -390,6 +392,15 @@
             (entry.caption
                 ? '<p class="log-caption">' + escapeHtml(entry.caption) + '</p>'
                 : '') +
+            '</div>'
+        );
+    }
+
+    function renderRiggedModelEntry(entry) {
+        return (
+            '<div class="log-entry log-entry--model">' +
+            '<div class="mikros-viewer" data-src="' + escapeAttr(entry.src) + '" aria-label="' + escapeAttr(entry.alt) + '"></div>' +
+            (entry.caption ? '<p class="log-caption">' + escapeHtml(entry.caption) + '</p>' : '') +
             '</div>'
         );
     }

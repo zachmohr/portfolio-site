@@ -205,6 +205,14 @@ function renderModelEntry(entry) {
 </div>`;
 }
 
+function renderRiggedModelEntry(entry) {
+  return `
+<div class="log-entry log-entry--model">
+  <div class="mikros-viewer" data-src="${escapeAttr(assetUrl(entry.src || ''))}" aria-label="${escapeAttr(entry.alt || '')}"></div>
+  ${entry.caption ? `<p class="log-caption">${escapeHtml(entry.caption)}</p>` : ''}
+</div>`;
+}
+
 function renderSketchesEntry(entry) {
   const pages = Array.isArray(entry.pages) ? entry.pages : [];
   if (pages.length === 0) return '';
@@ -236,6 +244,7 @@ function renderEntries(entries) {
     .map((entry) => {
       if (entry.type === 'video') return renderVideoEntry(entry);
       if (entry.type === 'model') return renderModelEntry(entry);
+      if (entry.type === 'rigged-model') return renderRiggedModelEntry(entry);
       if (entry.type === 'sketches') return renderSketchesEntry(entry);
       if (entry.type === 'strobe') return renderStrobeEntry(entry);
       return renderImageEntry(entry);
@@ -412,8 +421,8 @@ ${renderStructuredData(project, pageUrl)}
   }
   </script>
 
-  <script src="js/main.js?v=6"></script>
-  <script type="module" src="js/project-model-viewer.js?v=36"></script>
+  <script src="js/main.js?v=7"></script>
+  <script type="module" src="js/project-model-viewer.js?v=36"></script>${(project.entries || []).some((e) => e.type === 'rigged-model') ? '\n  <script type="module" src="js/mikros-viewer.js?v=1"></script>' : ''}
 </body>
 </html>`;
 }

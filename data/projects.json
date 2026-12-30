@@ -1019,11 +1019,52 @@
             ],
             "description": "Conceptual compact camper study completed in March 2026, inspired by the current Lightship RV lineup and its simple utilitarian design language. I wanted to explore that same design DNA in a much smaller form factor, with a focus on highly detailed CAD development and interior packaging decisions. Key features include a fold-out couch/bed system and a telescoping canopy that raises the small camper to full stand-up height.",
             "hero": {
-                "src": "assets/images/projects/lightship-mikros/Lightship Mini v30 Side View.png",
-                "alt": "Lightship Mikros compact camper concept in side profile attached to a tow vehicle"
+                "src": "assets/images/projects/lightship-mikros/mikros-front.jpg",
+                "alt": "Lightship Mikros concept camper with silver canopy raised over a dark blue tub"
             },
             "video": null,
             "entries": [
+                {
+                    "type": "rigged-model",
+                    "src": "assets/images/projects/lightship-mikros/mikros-animated.glb",
+                    "alt": "Interactive 3D model of the Mikros camper with moving canopy, hatch, rear door and couch",
+                    "caption": "Working model. Raise the canopy, open the hatch and rear door, and fold the couch flat. Drag to orbit."
+                },
+                {
+                    "src": "assets/images/projects/lightship-mikros/mikros-rear.jpg",
+                    "alt": "Camper from behind with the hatch up and rear door open",
+                    "caption": "Rear entry. The hatch lifts clear first, then the lower door swings out."
+                },
+                {
+                    "src": "assets/images/projects/lightship-mikros/mikros-galley.jpg",
+                    "alt": "Interior with teal painted metal cabinets, oak countertop and rust upholstery",
+                    "caption": "Galley and lounge at full stand-up height."
+                },
+                {
+                    "src": "assets/images/projects/lightship-mikros/mikros-counter.jpg",
+                    "alt": "Close view of the oak countertop, sink and perforated metal cabinet fronts",
+                    "caption": "Oak countertop with perforated, painted metal cabinet fronts."
+                },
+                {
+                    "src": "assets/images/projects/lightship-mikros/mikros-bed.jpg",
+                    "alt": "Couch folded flat into a bed, seen from the rear hatch",
+                    "caption": "Couch folded flat into the bed."
+                },
+                {
+                    "src": "assets/images/projects/lightship-mikros/mikros-couch.jpg",
+                    "alt": "Close view of rust upholstery and perforated metal drawer fronts",
+                    "caption": "Upholstery and perforated metal drawer fronts."
+                },
+                {
+                    "src": "assets/images/projects/lightship-mikros/mikros-road.jpg",
+                    "alt": "Camper with the canopy lowered for towing",
+                    "caption": "Canopy lowered for the road."
+                },
+                {
+                    "src": "assets/images/projects/lightship-mikros/mikros-top.jpg",
+                    "alt": "Camper from above showing the roof solar panel and rear hatch",
+                    "caption": "Roof solar panel and rear hatch."
+                },
                 {
                     "src": "assets/images/projects/lightship-mikros/scan-mar-8-2026-lightship-page-01-upright.png",
                     "alt": "Initial concept sketch for the Lightship Mikros compact camper",
